@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review delivery — TaskTiva</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f3f5f8; --text: #14181d; --muted: #4b5563;
+    --border: #c3c9d2; --accent: #0b4f9c; --accent-ink: #ffffff;
+    --ok: #17603a; --ok-bg: #e6f4ea; --warn: #7a4a00; --warn-bg: #fdf1d6;
+    --bad: #9b1c1c; --bad-bg: #fde8e8; --focus: #0b4f9c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101418; --panel: #182028; --text: #e8edf2; --muted: #a9b4c0;
+      --border: #3a4756; --accent: #8ab4f8; --accent-ink: #0b1a2b;
+      --ok: #7bd88f; --ok-bg: #12301f; --warn: #f5c26b; --warn-bg: #33260f;
+      --bad: #ff9a9a; --bad-bg: #3a1616; --focus: #8ab4f8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101418; --panel: #182028; --text: #e8edf2; --muted: #a9b4c0;
+    --border: #3a4756; --accent: #8ab4f8; --accent-ink: #0b1a2b;
+    --ok: #7bd88f; --ok-bg: #12301f; --warn: #f5c26b; --warn-bg: #33260f;
+    --bad: #ff9a9a; --bad-bg: #3a1616; --focus: #8ab4f8;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 1rem; }
+  a { color: var(--accent); }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: .6rem 1rem; }
+  .skip:focus { left: .5rem; top: .5rem; z-index: 10; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  header.top { border-bottom: 1px solid var(--border); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; }
+  .brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; letter-spacing: .01em; }
+  .brand svg { width: 1.5rem; height: 1.5rem; }
+  .crumb { color: var(--muted); font-weight: 400; }
+
+  main { padding: 1.5rem 0 3rem; }
+  .eyebrow { margin: 0 0 .25rem; color: var(--muted); font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; }
+  h1 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; }
+  .lede { margin: 0 0 1rem; font-size: 1.05rem; }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.5rem; padding: 0; }
+  .meta div { background: var(--panel); border: 1px solid var(--border); border-radius: .5rem; padding: .6rem .75rem; }
+  .meta dt { font-size: .8rem; color: var(--muted); }
+  .meta dd { margin: 0; font-weight: 600; }
+
+  h2 { font-size: 1.3rem; margin: 1.75rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0; }
+  section { border-top: 1px solid var(--border); padding-top: .25rem; }
+  .brief-list { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .brief-list li { margin: .3rem 0; }
+
+  .summary { display: inline-block; margin: .25rem 0 1rem; padding: .35rem .75rem; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); }
+
+  .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .point { border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; background: var(--panel); }
+  .point-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+  .chip { display: inline-block; font-size: .85rem; font-weight: 700; padding: .15rem .6rem; border-radius: 999px; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .brief { margin: .5rem 0 .25rem; color: var(--muted); font-size: .95rem; }
+  blockquote { margin: .5rem 0; padding: .5rem .75rem; border-left: 4px solid var(--accent); background: var(--bg); border-radius: 0 .4rem .4rem 0; }
+  .check { display: inline-flex; align-items: center; gap: .5rem; margin-top: .35rem; font-weight: 600; }
+  .check input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+
+  .notes { display: grid; gap: .4rem; }
+  label { font-weight: 600; }
+  textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: .5rem; padding: .6rem .75rem; }
+  .hint { color: var(--muted); font-size: .9rem; margin: .25rem 0 0; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+  .btn { font: inherit; font-weight: 700; padding: .65rem 1rem; border-radius: .5rem; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.danger { color: var(--bad); border-color: var(--bad); }
+  #decision { margin: 0; font-weight: 600; }
+
+  details { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: .75rem; }
+  summary { cursor: pointer; font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5rem; font-size: .95rem; }
+  caption { text-align: left; color: var(--muted); padding-bottom: .25rem; }
+  th, td { border: 1px solid var(--border); padding: .35rem .5rem; text-align: left; }
+  th { background: var(--panel); }
+
+  @media (max-width: 720px) {
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    .meta { grid-template-columns: 1fr; }
+    .btn { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the review</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" role="img" aria-label="TaskTiva mark: a check inside a rounded square">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M7 12.5l3.2 3.2L17 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>TaskTiva</span><span class="crumb">/ Review</span>
+    </div>
+    <button id="theme" class="btn" type="button" aria-pressed="false">Dark theme</button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow">Review · delivery 2 of 2</p>
+  <h1>Compare the delivery with the brief</h1>
+  <p class="lede">Task: <strong>Write 12 product descriptions for a handmade candle shop</strong></p>
+
+  <dl class="meta">
+    <div><dt>Reward</dt><dd>12 OUSD</dd></div>
+    <div><dt>Worker</dt><dd>Mira K.</dd></div>
+    <div><dt>Submitted</dt><dd>24 Dec 2026, 18:40 UTC</dd></div>
+    <div><dt>Review due</dt><dd>27 Dec 2026, 18:40 UTC</dd></div>
+  </dl>
+
+  <section aria-labelledby="brief-h">
+    <h2 id="brief-h">The brief</h2>
+    <p>Write 12 product descriptions for a handmade candle shop. The shop sells 12 scents in 200&nbsp;ml amber jars.</p>
+    <ol class="brief-list">
+      <li>Twelve descriptions, one per product, 60 words or fewer.</li>
+      <li>Each description names the scent notes and the burn time.</li>
+      <li>No health claims (no &ldquo;cures&rdquo;, &ldquo;heals&rdquo;, &ldquo;relieves&rdquo;).</li>
+      <li>Plain English, no exclamation marks.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="compare-h">
+    <h2 id="compare-h">Delivery vs brief</h2>
+    <p class="summary"><strong>3 of 4</strong> acceptance points met · 1 needs a fix</p>
+    <ol class="points">
+      <li class="point">
+        <div class="point-head">
+          <h3>1. Twelve descriptions, 60 words or fewer</h3>
+          <span class="chip ok">Met</span>
+        </div>
+        <p class="brief">Brief: &ldquo;Twelve descriptions, one per product, 60 words or fewer.&rdquo;</p>
+        <blockquote>12 of 12 descriptions present. Longest: No. 7 at 58 words. Shortest: No. 11 at 31 words.</blockquote>
+        <label class="check"><input type="checkbox" checked> Accept this point</label>
+      </li>
+      <li class="point">
+        <div class="point-head">
+          <h3>2. Scent notes and burn time in every description</h3>
+          <span class="chip warn">Not met</span>
+        </div>
+        <p class="brief">Brief: &ldquo;Each description names the scent notes and the burn time.&rdquo;</p>
+        <blockquote>No. 4 (Cedar &amp; Smoke) and No. 9 (Linen) give no burn time. The other 10 do.<br>
+        No. 4: &ldquo;Dry cedar, woodsmoke and a little black pepper. Hand-poured in a 200 ml amber jar.&rdquo;</blockquote>
+        <label class="check"><input type="checkbox"> Accept this point</label>
+      </li>
+      <li class="point">
+        <div class="point-head">
+          <h3>3. No health claims</h3>
+          <span class="chip ok">Met</span>
+        </div>
+        <p class="brief">Brief: &ldquo;No health claims (no cures, heals, relieves).&rdquo;</p>
+        <blockquote>No health-claim words found in a search of the 12 descriptions.</blockquote>
+        <label class="check"><input type="checkbox" checked> Accept this point</label>
+      </li>
+      <li class="point">
+        <div class="point-head">
+          <h3>4. Plain English, no exclamation marks</h3>
+          <span class="chip ok">Met</span>
+        </div>
+        <p class="brief">Brief: &ldquo;Plain English, no exclamation marks.&rdquo;</p>
+        <blockquote>No exclamation marks in the delivery. Average sentence length: 11 words.</blockquote>
+        <label class="check"><input type="checkbox" checked> Accept this point</label>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="notes-h">
+    <h2 id="notes-h">Your notes</h2>
+    <div class="notes">
+      <label for="notes">Notes for the worker (optional)</label>
+      <textarea id="notes" rows="4" placeholder="Tell the worker what to fix, or why you approved."></textarea>
+      <p class="hint">Notes are shown to the worker with your decision.</p>
+    </div>
+  </section>
+
+  <div class="actions" role="group" aria-label="Decision">
+    <button class="btn primary" type="button" id="approve">Approve delivery</button>
+    <button class="btn" type="button" id="changes">Ask for changes</button>
+    <button class="btn danger" type="button" id="reject">Reject</button>
+    <p id="decision" role="status" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Measured contrast (WCAG 2.2 AA)</summary>
+    <table>
+      <caption>Contrast ratios measured from the colours used in this page.</caption>
+      <thead><tr><th scope="col">Pair</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
+      <tbody>
+        <tr><td>Body text on page</td><td>17.82:1</td><td>15.70:1</td></tr>
+        <tr><td>Muted text on page</td><td>7.56:1</td><td>8.79:1</td></tr>
+        <tr><td>Accent link on page</td><td>8.04:1</td><td>8.78:1</td></tr>
+        <tr><td>Button text on accent</td><td>8.04:1</td><td>8.33:1</td></tr>
+        <tr><td>Met chip</td><td>6.67:1</td><td>8.21:1</td></tr>
+        <tr><td>Not met chip</td><td>6.67:1</td><td>8.99:1</td></tr>
+        <tr><td>Danger text</td><td>6.94:1</td><td>7.92:1</td></tr>
+        <tr><td>Text on panel</td><td>16.32:1</td><td>13.97:1</td></tr>
+      </tbody>
+    </table>
+  </details>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme");
+  if (location.search.indexOf("theme=dark") >= 0) { root.setAttribute("data-theme", "dark"); btn.setAttribute("aria-pressed", "true"); btn.textContent = "Light theme"; }
+  btn.addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    btn.setAttribute("aria-pressed", String(!dark));
+    btn.textContent = dark ? "Dark theme" : "Light theme";
+  });
+  var out = document.getElementById("decision");
+  document.getElementById("approve").addEventListener("click", function () {
+    out.textContent = "Approved. The worker is paid 12 OUSD.";
+  });
+  document.getElementById("changes").addEventListener("click", function () {
+    out.textContent = "Changes requested. The worker has 24 hours to resubmit.";
+  });
+  document.getElementById("reject").addEventListener("click", function () {
+    out.textContent = "Rejected. The reward is returned to the poster.";
+  });
+})();
+</script>
+</body>
+</html>
